@@ -1,0 +1,31 @@
+# KV-Cache Conductor Configuration
+
+block_geometry:
+  tokens_per_block: 16
+  head_dim: 128
+  num_layers: 32
+  num_kv_heads: 8
+
+pool:
+  total_blocks: 4096          # Total blocks in GPU pool
+  staging_fraction: 0.10      # Reserved for defrag staging
+  dtype_bytes: 2              # FP16
+
+pressure:
+  low_threshold: 0.60         # Below this: admit freely
+  medium_threshold: 0.80      # Below this: high-priority only
+  high_threshold: 0.90        # Below this: preempt idle + defrag
+  # Above high_threshold: critical — aggressive preempt
+
+defrag:
+  fragmentation_threshold: 0.30  # Trigger defrag above this
+  min_free_blocks: 64            # Don't defrag if few free blocks
+
+scheduler:
+  max_waiting_sequences: 128
+  priority_aging_interval_ms: 100
+  priority_aging_increment: 1
+
+metrics:
+  export_interval_ms: 1000
+  prometheus_prefix: "kvc_"
