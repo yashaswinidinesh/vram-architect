@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="680" viewBox="0 0 820 680">
+  <defs>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <rect width="820" height="680" fill="#ffffff" rx="8"/>
+
+  <!-- Title -->
+  <text x="410" y="32" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#24292f">VRAM Architect — System Architecture</text>
+  <text x="410" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57606a">PagedAttention-style KV-cache memory management with CUDA-accelerated defragmentation</text>
+
+  <!-- Incoming Sequences -->
+  <rect x="320" y="72" width="180" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <text x="410" y="96" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#24292f">Incoming Sequences</text>
+
+  <!-- Arrow down -->
+  <line x1="410" y1="112" x2="410" y2="142" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- Scheduler -->
+  <rect x="260" y="142" width="300" height="54" rx="6" fill="#ddf4ff" stroke="#54aeff" stroke-width="1"/>
+  <text x="410" y="164" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#0969da">Memory-Pressure Scheduler</text>
+  <text x="410" y="182" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57606a">Priority aging · pressure-aware admission · preemption</text>
+
+  <!-- Arrow down -->
+  <line x1="410" y1="196" x2="410" y2="226" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- Cache Manager Container -->
+  <rect x="60" y="226" width="700" height="310" rx="10" fill="#eff8ff" stroke="#54aeff" stroke-width="1.5"/>
+  <text x="410" y="252" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#0969da">Cache Manager</text>
+  <text x="410" y="268" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57606a">Coordinates allocation, mapping, CoW sharing and defragmentation</text>
+
+  <!-- Block Allocator -->
+  <rect x="90" y="286" width="200" height="70" rx="6" fill="#ddf4ff" stroke="#54aeff" stroke-width="1"/>
+  <text x="190" y="310" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#0969da">Block Allocator</text>
+  <text x="190" y="326" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">Free-list management</text>
+  <text x="190" y="342" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">Ref-counted blocks · CoW sharing</text>
+
+  <!-- Arrow right -->
+  <line x1="290" y1="321" x2="320" y2="321" stroke="#57606a" stroke-width="1.2" marker-end="url(#ah)"/>
+
+  <!-- Page Table -->
+  <rect x="320" y="286" width="180" height="70" rx="6" fill="#ddf4ff" stroke="#54aeff" stroke-width="1"/>
+  <text x="410" y="310" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#0969da">Page Table</text>
+  <text x="410" y="326" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">Virtual-to-physical mapping</text>
+  <text x="410" y="342" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">Logical block indirection layer</text>
+
+  <!-- Arrow right -->
+  <line x1="500" y1="321" x2="530" y2="321" stroke="#57606a" stroke-width="1.2" marker-end="url(#ah)"/>
+
+  <!-- CUDA Kernels Box -->
+  <rect x="530" y="286" width="200" height="70" rx="6" fill="#fbefff" stroke="#a475f0" stroke-width="1"/>
+  <text x="630" y="310" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#8250df">CUDA Cache Kernels</text>
+  <text x="630" y="326" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">Block copy · scatter · gather</text>
+  <text x="630" y="342" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">Async CUDA stream execution</text>
+
+  <!-- Arrow from Block Allocator down to Defragmenter -->
+  <line x1="190" y1="356" x2="190" y2="396" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- Arrow from CUDA Kernels down to Defragmenter -->
+  <line x1="630" y1="356" x2="630" y2="396" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- Defragmenter -->
+  <rect x="130" y="396" width="560" height="60" rx="6" fill="#fbefff" stroke="#a475f0" stroke-width="1"/>
+  <text x="410" y="420" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#8250df">Online Defragmenter</text>
+  <text x="410" y="440" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57606a">Two-phase staging: measure fragmentation (CUDA) → compact blocks → remap page table</text>
+
+  <!-- CUDA kernels label -->
+  <text x="410" y="476" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#8b949e">CUDA kernels: fragmentation measurement · block compaction · scatter/gather copy</text>
+
+  <!-- GPU VRAM Pool -->
+  <rect x="130" y="488" width="560" height="40" rx="6" fill="#fff8c5" stroke="#d4a72c" stroke-width="1"/>
+  <text x="410" y="514" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#9a6700">GPU VRAM Pool (Physical KV-Cache Blocks)</text>
+
+  <!-- Arrow from defragmenter down -->
+  <line x1="410" y1="456" x2="410" y2="488" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- Arrow from cache manager out to Metrics -->
+  <line x1="760" y1="380" x2="760" y2="560" stroke="#8b949e" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <!-- Metrics Exporter -->
+  <rect x="80" y="558" width="200" height="48" rx="6" fill="#ddf4ff" stroke="#54aeff" stroke-width="1"/>
+  <text x="180" y="579" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#0969da">Metrics Exporter</text>
+  <text x="180" y="596" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">Prometheus: utilization, fragmentation, hit rate</text>
+
+  <!-- Output -->
+  <rect x="320" y="558" width="180" height="40" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+  <text x="410" y="582" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="600" fill="#24292f">KV-Cache Served</text>
+
+  <!-- Arrow from VRAM to output -->
+  <line x1="410" y1="528" x2="410" y2="558" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
+
+  <!-- Dashed line from cache manager to metrics -->
+  <line x1="130" y1="536" x2="130" y2="558" stroke="#8b949e" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <!-- CoW label on the side -->
+  <rect x="560" y="558" width="200" height="48" rx="6" fill="#dafbe1" stroke="#4ac26b" stroke-width="1"/>
+  <text x="660" y="579" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="600" fill="#1a7f37">Copy-on-Write</text>
+  <text x="660" y="596" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#57606a">Beam search + prefix sharing</text>
+
+  <!-- Dashed arrow from block allocator area to CoW -->
+  <line x1="630" y1="536" x2="660" y2="558" stroke="#8b949e" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <!-- Legend -->
+  <rect x="80" y="630" width="10" height="10" rx="2" fill="#fbefff" stroke="#a475f0" stroke-width="0.8"/>
+  <text x="96" y="640" font-family="sans-serif" font-size="10" fill="#57606a">CUDA kernels</text>
+  <rect x="200" y="630" width="10" height="10" rx="2" fill="#ddf4ff" stroke="#54aeff" stroke-width="0.8"/>
+  <text x="216" y="640" font-family="sans-serif" font-size="10" fill="#57606a">Memory management</text>
+  <rect x="370" y="630" width="10" height="10" rx="2" fill="#fff8c5" stroke="#d4a72c" stroke-width="0.8"/>
+  <text x="386" y="640" font-family="sans-serif" font-size="10" fill="#57606a">GPU VRAM</text>
+  <rect x="490" y="630" width="10" height="10" rx="2" fill="#dafbe1" stroke="#4ac26b" stroke-width="0.8"/>
+  <text x="506" y="640" font-family="sans-serif" font-size="10" fill="#57606a">Optimization</text>
+</svg>

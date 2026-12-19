@@ -2,30 +2,9 @@
 
 > **GPU memory management engine for LLM serving** — implements PagedAttention-style KV-cache allocation with copy-on-write block sharing, online defragmentation, and memory-pressure-aware scheduling, entirely in C++/CUDA.
 
-[![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.cppreference.com/w/cpp/17) [![CUDA](https://img.shields.io/badge/CUDA-11.0%2B-green.svg)](https://developer.nvidia.com/cuda-toolkit) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) [![Build](https://img.shields.io/badge/build-CMake%203.18%2B-orange.svg)](CMakeLists.txt)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](https://en.cppreference.com/w/cpp/17) [![CUDA](https://img.shields.io/badge/CUDA-11.0%2B-green.svg)](https://developer.nvidia.com/cuda-toolkit) [![Build](https://img.shields.io/badge/build-CMake%203.18%2B-orange.svg)](CMakeLists.txt) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yashaswinidinesh/vram-architect/blob/main/notebooks/run_on_colab.ipynb)
 
-```
-  ┌────────────────────────────────────────────────────────────────┐
-  │                      VRAM ARCHITECT                            │
-  │                                                                │
-  │  Sequence A ──▶ [Page Table] ──▶ ┌──────┐ ┌──────┐ ┌──────┐  │
-  │                                  │Blk 0 │ │Blk 1 │ │Blk 2 │  │
-  │  Sequence B ──▶ [Page Table] ──▶ │ KV   │ │ KV   │ │ KV   │  │
-  │                     │            │ Data │ │ Data │ │ Data │  │
-  │                     │   CoW ───▶ └──────┘ └──────┘ └──────┘  │
-  │                     ▼                                          │
-  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐ │
-  │  │   Block      │  │  Defrag-     │  │  Pressure-Aware      │ │
-  │  │   Allocator  │  │  menter      │  │  Scheduler           │ │
-  │  │  (ref count) │  │ (2-phase)    │  │ (priority aging)     │ │
-  │  └──────────────┘  └──────────────┘  └──────────────────────┘ │
-  │                                                                │
-  │  ┌─────────────── GPU VRAM Pool ─────────────────────────────┐│
-  │  │ ████░░████████░░░░████████████░░████░░░░░░████████████████││
-  │  │ used  free  used      free    used  free       used       ││
-  │  └───────────────────────────────────────────────────────────┘│
-  └────────────────────────────────────────────────────────────────┘
-```
+![Architecture](docs/architecture.svg)
 
 ---
 
@@ -54,13 +33,13 @@ VRAM Architect treats GPU VRAM as a **virtual memory system**:
 ### Demo Run (6-phase simulation)
 
 ```
-╔══════════════════════════════════════════════════════════════╗
+╔════════════════════════════════════════════════════════════╗
 ║              VRAM Architect — KV-Cache Manager Demo          ║
-╠══════════════════════════════════════════════════════════════╣
+╠════════════════════════════════════════════════════════════╣
 ║  Block geometry: 16 heads x 128 dims x 32 tokens             ║
 ║  Pool size: 1024 blocks (128 MB at FP16)                     ║
 ║  Defrag threshold: 25% fragmentation                         ║
-╚══════════════════════════════════════════════════════════════╝
+╚════════════════════════════════════════════════════════════╝
 
 [allocator] Allocated 128.0 MB GPU pool on device 0 (Tesla T4)
 [allocator] Block size: 131,072 bytes (16 x 128 x 32 x 2 bytes)
@@ -363,7 +342,7 @@ vram-architect/
 ## Key Design Decisions
 
 | Decision | Rationale |
-|----------|-----------|
+|----------|----------|
 | **Fixed-size blocks** | Eliminates external fragmentation. Each block holds exactly `token_block_size` tokens of KV data. Internal fragmentation is bounded by one block per sequence. |
 | **Reference counting over GC** | Deterministic deallocation with O(1) free. No stop-the-world pauses. ref_count fits in a single atomic. |
 | **Two-phase defrag** | In-place compaction risks data loss on failure. The staging buffer (10% of pool) enables atomic swap: phase 1 copies to staging, phase 2 scatters to compacted positions. If anything fails, original data is intact. |
@@ -395,9 +374,3 @@ This project is part of a **full-stack GPU/LLM infrastructure trilogy**:
 | **Hardware** | [**thermal-oracle**](https://github.com/yashaswinidinesh/thermal-oracle) | GPU fleet health monitoring with digital twins |
 
 Together: **application → memory → hardware**.
-
----
-
-## License
-
-MIT
